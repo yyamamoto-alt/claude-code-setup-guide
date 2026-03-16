@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Claude Code × VSCode セットアップガイド（Windows初心者向け）</title>
+  <style>
+    :root {
+      --primary: #d97706;
+      --primary-light: #fef3c7;
+      --bg: #fafaf9;
+      --card: #ffffff;
+      --text: #1c1917;
+      --text-muted: #57534e;
+      --border: #e7e5e4;
+      --code-bg: #1e1e2e;
+      --code-text: #cdd6f4;
+      --success: #16a34a;
+      --info: #2563eb;
+      --warning: #ea580c;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.8;
+      font-size: 16px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #292524 0%, #44403c 100%);
+      color: white;
+      padding: 3rem 1.5rem;
+      text-align: center;
+    }
+
+    .hero h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .hero h1 span {
+      color: var(--primary);
+    }
+
+    .hero p {
+      color: #a8a29e;
+      font-size: 1rem;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+    }
+
+    .prereq {
+      background: var(--primary-light);
+      border: 1px solid #fde68a;
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .prereq h2 {
+      font-size: 1.1rem;
+      color: #92400e;
+      margin-bottom: 0.75rem;
+    }
+
+    .prereq ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    .prereq li {
+      padding: 0.3rem 0;
+      padding-left: 1.75rem;
+      position: relative;
+      color: #78350f;
+    }
+
+    .prereq li::before {
+      content: '☐';
+      position: absolute;
+      left: 0;
+    }
+
+    .prereq .note {
+      font-size: 0.85rem;
+      color: #a16207;
+      margin-top: 0.5rem;
+      padding-left: 1.75rem;
+    }
+
+    .step {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.75rem;
+      margin-bottom: 1.5rem;
+      position: relative;
+    }
+
+    .step-number {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      background: var(--primary);
+      color: white;
+      border-radius: 50%;
+      font-weight: 700;
+      font-size: 1rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .step h2 {
+      font-size: 1.25rem;
+      margin-bottom: 1rem;
+      color: var(--text);
+    }
+
+    .step h3 {
+      font-size: 1rem;
+      margin: 1.25rem 0 0.5rem;
+      color: var(--text);
+    }
+
+    .step p, .step li {
+      color: var(--text-muted);
+    }
+
+    .step ol, .step ul {
+      padding-left: 1.5rem;
+      margin: 0.5rem 0;
+    }
+
+    .step li {
+      margin: 0.4rem 0;
+    }
+
+    .step li strong {
+      color: var(--text);
+    }
+
+    pre {
+      background: var(--code-bg);
+      color: var(--code-text);
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      overflow-x: auto;
+      margin: 0.75rem 0;
+      font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+      font-size: 0.9rem;
+      line-height: 1.6;
+      position: relative;
+    }
+
+    pre .label {
+      position: absolute;
+      top: 0.4rem;
+      right: 0.75rem;
+      font-size: 0.7rem;
+      color: #6c7086;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    code {
+      background: #f5f5f4;
+      padding: 0.15rem 0.4rem;
+      border-radius: 4px;
+      font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+      font-size: 0.9em;
+      color: #c2410c;
+    }
+
+    pre code {
+      background: none;
+      padding: 0;
+      color: inherit;
+    }
+
+    .copy-btn {
+      position: absolute;
+      top: 0.5rem;
+      right: 0.5rem;
+      background: #45475a;
+      border: none;
+      color: #cdd6f4;
+      padding: 0.3rem 0.6rem;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.75rem;
+      transition: background 0.2s;
+    }
+
+    .copy-btn:hover {
+      background: #585b70;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.15rem 0.6rem;
+      border-radius: 999px;
+      margin-left: 0.5rem;
+      vertical-align: middle;
+    }
+
+    .badge-rec {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .badge-alt {
+      background: #e0e7ff;
+      color: #3730a3;
+    }
+
+    .tip {
+      background: #eff6ff;
+      border-left: 3px solid var(--info);
+      padding: 0.75rem 1rem;
+      border-radius: 0 8px 8px 0;
+      margin: 1rem 0;
+      font-size: 0.9rem;
+      color: #1e40af;
+    }
+
+    .warning {
+      background: #fff7ed;
+      border-left: 3px solid var(--warning);
+      padding: 0.75rem 1rem;
+      border-radius: 0 8px 8px 0;
+      margin: 1rem 0;
+      font-size: 0.9rem;
+      color: #9a3412;
+    }
+
+    .try-it {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      margin: 1rem 0;
+    }
+
+    .try-it h4 {
+      color: var(--success);
+      font-size: 0.9rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .try-it pre {
+      margin: 0.5rem 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0;
+      font-size: 0.9rem;
+    }
+
+    th {
+      background: #f5f5f4;
+      text-align: left;
+      padding: 0.6rem 0.75rem;
+      font-weight: 600;
+      color: var(--text);
+      border-bottom: 2px solid var(--border);
+    }
+
+    td {
+      padding: 0.6rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .troubleshoot {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 1.5rem;
+      overflow: hidden;
+    }
+
+    .troubleshoot h2 {
+      padding: 1.25rem 1.75rem 0;
+      font-size: 1.25rem;
+    }
+
+    .trouble-item {
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 1.75rem;
+    }
+
+    .trouble-item:last-child {
+      border-bottom: none;
+    }
+
+    .trouble-item summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--text);
+      padding: 0.25rem 0;
+    }
+
+    .trouble-item summary:hover {
+      color: var(--primary);
+    }
+
+    .trouble-item p {
+      margin-top: 0.5rem;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .links {
+      text-align: center;
+      padding: 2rem 1.5rem;
+      border-top: 1px solid var(--border);
+      margin-top: 1rem;
+    }
+
+    .links h2 {
+      font-size: 1.1rem;
+      margin-bottom: 1rem;
+    }
+
+    .links a {
+      display: inline-block;
+      margin: 0.4rem 0.75rem;
+      color: var(--info);
+      text-decoration: none;
+      font-size: 0.9rem;
+    }
+
+    .links a:hover {
+      text-decoration: underline;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      color: #a8a29e;
+      font-size: 0.8rem;
+    }
+
+    @media (max-width: 600px) {
+      .hero h1 { font-size: 1.5rem; }
+      .container { padding: 1rem; }
+      .step { padding: 1.25rem; }
+      pre { font-size: 0.8rem; padding: 0.75rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="hero">
+    <h1><span>Claude Code</span> × VSCode<br>セットアップガイド</h1>
+    <p>Windows初心者でも順番通りに進めれば完了できるステップバイステップガイド</p>
+  </header>
+
+  <div class="container">
+
+    <!-- Prerequisites -->
+    <div class="prereq">
+      <h2>始める前にチェック</h2>
+      <ul>
+        <li>Windows 10 または Windows 11 のパソコン</li>
+        <li>インターネット接続</li>
+        <li>Claude 有料アカウント（Pro / Max / Teams / Enterprise）</li>
+      </ul>
+      <p class="note">※ 無料プランではClaude Codeは利用できません。<a href="https://claude.ai" target="_blank">claude.ai</a> でアップグレードしてください。</p>
+    </div>
+
+    <!-- Step 1 -->
+    <div class="step">
+      <div class="step-number">1</div>
+      <h2>VSCode をインストール</h2>
+      <p>既にインストール済みの方はスキップしてください。</p>
+      <ol>
+        <li><a href="https://code.visualstudio.com/" target="_blank">https://code.visualstudio.com/</a> にアクセス</li>
+        <li><strong>「Download for Windows」</strong>をクリック</li>
+        <li>ダウンロードされたインストーラー（<code>.exe</code>）を実行</li>
+        <li>画面の指示に従って「次へ」を押していく</li>
+        <li>インストール完了後、VSCodeを起動して動作確認</li>
+      </ol>
+      <div class="warning">
+        インストール中に<strong>「PATHに追加する」</strong>のチェックボックスが表示されたら、必ずチェックを入れてください。
+      </div>
+    </div>
+
+    <!-- Step 2 -->
+    <div class="step">
+      <div class="step-number">2</div>
+      <h2>Git for Windows をインストール</h2>
+      <p>Claude Code の動作に必要なソフトウェアです。</p>
+      <ol>
+        <li><a href="https://git-scm.com/downloads/win" target="_blank">https://git-scm.com/downloads/win</a> にアクセス</li>
+        <li><strong>「Click here to download」</strong>をクリック</li>
+        <li>ダウンロードされたインストーラーを実行</li>
+        <li>全てデフォルト設定のまま<strong>「Next」</strong>を押し続けてOK</li>
+        <li>インストール完了</li>
+      </ol>
+
+      <h3>確認方法</h3>
+      <p>VSCodeを開き、メニューの「ターミナル」→「新しいターミナル」を選択して以下を入力:</p>
+      <pre><code>git --version</code><span class="label">Terminal</span></pre>
+      <p><code>git version 2.xx.x</code> のように表示されれば成功です。</p>
+    </div>
+
+    <!-- Step 3 -->
+    <div class="step">
+      <div class="step-number">3</div>
+      <h2>Claude Code をインストール</h2>
+
+      <h3>方法A: PowerShellから <span class="badge badge-rec">おすすめ</span></h3>
+      <ol>
+        <li>スタートメニューで<strong>「PowerShell」</strong>と検索</li>
+        <li><strong>Windows PowerShell</strong> を右クリック →「管理者として実行」</li>
+        <li>以下のコマンドをコピー＆ペーストして Enter:</li>
+      </ol>
+      <pre><code>irm https://claude.ai/install.ps1 | iex</code><span class="label">PowerShell</span></pre>
+
+      <h3>方法B: WinGetから <span class="badge badge-alt">Windows 11</span></h3>
+      <pre><code>winget install Anthropic.ClaudeCode</code><span class="label">PowerShell</span></pre>
+
+      <h3>インストール確認</h3>
+      <pre><code>claude --version</code><span class="label">Terminal</span></pre>
+      <p>バージョン番号が表示されればインストール成功です！</p>
+    </div>
+
+    <!-- Step 4 -->
+    <div class="step">
+      <div class="step-number">4</div>
+      <h2>Claude Code にログイン</h2>
+      <ol>
+        <li>VSCodeのターミナル（またはPowerShell）で以下を実行:</li>
+      </ol>
+      <pre><code>claude</code><span class="label">Terminal</span></pre>
+      <ol start="2">
+        <li>ブラウザが自動的に開きます</li>
+        <li>Claude.ai アカウントでログイン</li>
+        <li><strong>「許可」</strong>をクリック</li>
+        <li>ターミナルに戻ると認証完了のメッセージが表示されます</li>
+      </ol>
+      <div class="tip">
+        ブラウザが自動で開かない場合は、表示されたURLを手動でコピーしてブラウザに貼り付けてください。
+      </div>
+    </div>
+
+    <!-- Step 5 -->
+    <div class="step">
+      <div class="step-number">5</div>
+      <h2>VSCode 拡張機能をインストール</h2>
+      <ol>
+        <li>VSCodeを開く</li>
+        <li>左サイドバーの<strong>拡張機能アイコン</strong>（四角が4つ並んだマーク）をクリック
+          <br>またはキーボードで <code>Ctrl + Shift + X</code></li>
+        <li>検索ボックスに <strong>「Claude Code」</strong> と入力</li>
+        <li>「Claude Code」（発行元: Anthropic）を見つけて<strong>「インストール」</strong>をクリック</li>
+        <li>インストール完了後、VSCodeを再起動</li>
+      </ol>
+    </div>
+
+    <!-- Step 6 -->
+    <div class="step">
+      <div class="step-number">6</div>
+      <h2>使ってみよう！</h2>
+
+      <h3>Claude Code パネルを開く</h3>
+      <table>
+        <thead>
+          <tr><th>方法</th><th>操作</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>方法1</td><td>ファイルを開いた状態で右上の <strong>✨（キラキラアイコン）</strong> をクリック</td></tr>
+          <tr><td>方法2</td><td><code>Ctrl + Shift + P</code> →「Claude Code: Open」と入力 → Enter</td></tr>
+          <tr><td>方法3</td><td>ターミナルで <code>claude</code> と入力</td></tr>
+        </tbody>
+      </table>
+
+      <h3>基本的な使い方</h3>
+      <p>パネル下部の入力欄にメッセージを打ち込むだけ！</p>
+
+      <div class="try-it">
+        <h4>やってみよう（入力例）</h4>
+        <pre><code>このプロジェクトの構成を教えて</code></pre>
+        <pre><code>index.htmlを作って、「Hello World」と表示するページにして</code></pre>
+        <pre><code>このコードのバグを見つけて直して</code></pre>
+      </div>
+
+      <h3>よく使う操作</h3>
+      <table>
+        <thead>
+          <tr><th>やりたいこと</th><th>操作</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>質問する</td><td>パネルに文章を入力して Enter</td></tr>
+          <tr><td>ファイルを参照させる</td><td><code>@ファイル名</code> と入力</td></tr>
+          <tr><td>新しい会話を始める</td><td>パネルで <code>Ctrl + N</code></td></tr>
+          <tr><td>過去の会話に戻る</td><td>パネル上部のドロップダウン</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Troubleshooting -->
+    <div class="troubleshoot">
+      <h2 style="margin-bottom: 0.5rem;">トラブルシューティング</h2>
+      <div class="trouble-item">
+        <details>
+          <summary>「claude」コマンドが見つからない</summary>
+          <p>PowerShellを<strong>閉じて開き直して</strong>からもう一度試してください。それでもダメな場合はPCを再起動してください。</p>
+        </details>
+      </div>
+      <div class="trouble-item">
+        <details>
+          <summary>✨アイコンが表示されない</summary>
+          <p>VSCodeでファイルを1つ開いてみてください。それでも表示されない場合は <code>Ctrl + Shift + P</code> →「Reload Window」を実行してください。</p>
+        </details>
+      </div>
+      <div class="trouble-item">
+        <details>
+          <summary>ログインできない</summary>
+          <p>ブラウザで <a href="https://claude.ai" target="_blank">claude.ai</a> に直接ログインできるか確認してください。有料プラン（Pro以上）への加入が必要です。ファイアウォールやVPNが影響している可能性もあります。</p>
+        </details>
+      </div>
+      <div class="trouble-item">
+        <details>
+          <summary>Git Bashが見つからないエラー</summary>
+          <p>ユーザーフォルダの <code>.claude\settings.json</code> に以下を追加してください:</p>
+          <pre><code>{
+  "env": {
+    "CLAUDE_CODE_GIT_BASH_PATH": "C:\\Program Files\\Git\\bin\\bash.exe"
+  }
+}</code></pre>
+        </details>
+      </div>
+    </div>
+
+    <!-- Useful settings -->
+    <div class="step">
+      <div class="step-number">+</div>
+      <h2>便利な設定（慣れてきたら）</h2>
+
+      <h3>Ctrl+Enter で送信に変更</h3>
+      <p>誤送信を防ぎたい場合:</p>
+      <ol>
+        <li>VSCode設定（<code>Ctrl + ,</code>）を開く</li>
+        <li>「Claude Code」で検索</li>
+        <li>「Use Ctrl Enter To Send」にチェック</li>
+      </ol>
+
+      <h3>自動保存</h3>
+      <p>デフォルトで有効です。Claudeがファイルを変更すると自動的に保存されます。</p>
+    </div>
+
+    <!-- Links -->
+    <div class="links">
+      <h2>参考リンク</h2>
+      <a href="https://claude.ai/download" target="_blank">Claude Code 公式</a>
+      <a href="https://code.visualstudio.com/" target="_blank">VSCode 公式</a>
+      <a href="https://git-scm.com/downloads/win" target="_blank">Git for Windows</a>
+    </div>
+
+  </div>
+
+  <footer>
+    <p>Claude Code × VSCode セットアップガイド | 2026年3月</p>
+  </footer>
+
+</body>
+</html>
